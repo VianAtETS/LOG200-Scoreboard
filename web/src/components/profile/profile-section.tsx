@@ -2,18 +2,28 @@
 // profilage, et la part du gabarit que les équipes de la partie publient. Le token reste dans l'onglet.
 
 import { queryKeys } from '@/dao/hooks/query-keys';
-import { deleteProfiles, getProfile, getProfiling, getTemplateShare, putProfiling } from '@/dao/scoreboard.repository';
+import {
+  deleteProfiles,
+  getProfile,
+  getProfiling,
+  getTemplateShare,
+  putProfiling,
+} from '@/dao/scoreboard.repository';
 import { useTeamToken } from '@/hooks/use-team-token';
 import { describe } from '@/lib/analysis';
-import { callTree, topMethods, type TCallNode } from '@/lib/profile';
+import { callTree, topMethods } from '@/lib/profile';
+import type { TCallNode } from '@/lib/profile';
 import type { TColor, TGame } from '@/types/games.types';
 import type { TGameProfile, TProfiling } from '@/types/profile.types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type CSSProperties, type FC, type SubmitEvent } from 'react';
+import { useState } from 'react';
+import type { CSSProperties, FC, SubmitEvent } from 'react';
 
 const BAR: Record<TColor, string> = { red: 'var(--color-pawn-red)', black: 'var(--color-text)' };
-const number = (v: number, digits = 0) => v.toLocaleString('fr-CA', { maximumFractionDigits: digits });
-const percent = (n: number, of: number, digits = 1) => `${number(of ? (100 * n) / of : 0, digits)} %`;
+const number = (v: number, digits = 0) =>
+  v.toLocaleString('fr-CA', { maximumFractionDigits: digits });
+const percent = (n: number, of: number, digits = 1) =>
+  `${number(of ? (100 * n) / of : 0, digits)} %`;
 
 // `Classe.` en petit, `méthode` en gras.
 const Method: FC<{ name: string }> = ({ name }) => {
@@ -27,7 +37,12 @@ const Method: FC<{ name: string }> = ({ name }) => {
 };
 
 // Les branches au-dessus de 10 % sont ouvertes au départ, comme dans isola.
-const CallRows: FC<{ nodes: TCallNode[]; hidden: number; depth: number; profile: TGameProfile }> = ({ nodes, hidden, depth, profile }) => {
+const CallRows: FC<{
+  nodes: TCallNode[];
+  hidden: number;
+  depth: number;
+  profile: TGameProfile;
+}> = ({ nodes, hidden, depth, profile }) => {
   const { samples, sampled_ms } = profile.tree;
   const indent = { '--d': depth } as CSSProperties;
   const row = (n: TCallNode) => (
@@ -37,18 +52,30 @@ const CallRows: FC<{ nodes: TCallNode[]; hidden: number; depth: number; profile:
       </span>
       <span>{percent(n.self, samples)}</span>
       <span className="pbar">
-        <i style={{ width: `${(100 * n.total) / samples}%`, background: `color-mix(in srgb, ${BAR[profile.color]} 35%, transparent)` }}>
-          <b style={{ width: `${n.total ? (100 * n.self) / n.total : 0}%`, background: BAR[profile.color] }} />
+        <i
+          style={{
+            width: `${(100 * n.total) / samples}%`,
+            background: `color-mix(in srgb, ${BAR[profile.color]} 35%, transparent)`,
+          }}
+        >
+          <b
+            style={{
+              width: `${n.total ? (100 * n.self) / n.total : 0}%`,
+              background: BAR[profile.color],
+            }}
+          />
         </i>
       </span>
       <span>{percent(n.total, samples, 0)}</span>
-      <span>{profile.moves ? number((n.total / samples) * (sampled_ms / profile.moves)) : '–'}</span>
+      <span>
+        {profile.moves ? number((n.total / samples) * (sampled_ms / profile.moves)) : '–'}
+      </span>
     </>
   );
   return (
     <>
       {nodes.map((n) =>
-        n.kids.length ? (
+        n.kids.length > 0 ? (
           <details key={n.path} open={n.total >= samples * 0.1}>
             <summary className="prow" style={indent}>
               {row(n)}
@@ -59,7 +86,7 @@ const CallRows: FC<{ nodes: TCallNode[]; hidden: number; depth: number; profile:
           <div key={n.path} className="prow leaf" style={indent}>
             {row(n)}
           </div>
-        )
+        ),
       )}
       {hidden > 0 && (
         <div className="prow more" style={indent}>
@@ -81,24 +108,29 @@ const ProfileView: FC<{ profile: TGameProfile }> = ({ profile }) => {
     <>
       <ul className="profile-facts">
         <li>
-          Côté {profile.color === 'red' ? 'rouge' : 'noir'}, build <code>{profile.build}</code> : {profile.moves} coups, {profile.turns} segments de calcul.
+          Côté {profile.color === 'red' ? 'rouge' : 'noir'}, build <code>{profile.build}</code> :{' '}
+          {profile.moves} coups, {profile.turns} segments de calcul.
         </li>
         <li>
-          {number(tree.samples)} échantillons, {number(tree.sampled_ms / 1000, 1)} s de calcul vus sur {number(tree.think_ms / 1000, 1)} s de réflexion.
+          {number(tree.samples)} échantillons, {number(tree.sampled_ms / 1000, 1)} s de calcul vus
+          sur {number(tree.think_ms / 1000, 1)} s de réflexion.
         </li>
         {tree.doubtful && (
           <li className="profile-doubtful" role="note">
-            Détection douteuse : le profileur n'a vu que {percent(tree.sampled_ms, tree.think_ms, 0)} du temps de réflexion. Un thread qui lit la socket à part ou des
-            threads virtuels lui échappent.
+            Détection douteuse : le profileur n'a vu que{' '}
+            {percent(tree.sampled_ms, tree.think_ms, 0)} du temps de réflexion. Un thread qui lit la
+            socket à part ou des threads virtuels lui échappent.
           </li>
         )}
         <li>
-          Pile la plus profonde : {tree.rec} appels récursifs. Coût de l'échantillonnage : {number(profile.overhead_ms)} ms, {percent(profile.overhead_ms, tree.think_ms)}{' '}
-          du temps de réflexion.
+          Pile la plus profonde : {tree.rec} appels récursifs. Coût de l'échantillonnage :{' '}
+          {number(profile.overhead_ms)} ms, {percent(profile.overhead_ms, tree.think_ms)} du temps
+          de réflexion.
         </li>
         {depth && (
           <li>
-            Lignes ARENA de votre jar : profondeur moyenne {number(depth.mean, 1)}, maximale {depth.max}, sur {depth.n} coups.
+            Lignes ARENA de votre jar : profondeur moyenne {number(depth.mean, 1)}, maximale{' '}
+            {depth.max}, sur {depth.n} coups.
           </li>
         )}
       </ul>
@@ -110,7 +142,12 @@ const ProfileView: FC<{ profile: TGameProfile }> = ({ profile }) => {
               { value: true, label: 'Liste' },
             ].map((o) => (
               <label key={o.label}>
-                <input type="radio" name="profile-view" checked={flat === o.value} onChange={() => setFlat(o.value)} />
+                <input
+                  type="radio"
+                  name="profile-view"
+                  checked={flat === o.value}
+                  onChange={() => setFlat(o.value)}
+                />
                 <span>{o.label}</span>
               </label>
             ))}
@@ -146,16 +183,20 @@ const ProfileView: FC<{ profile: TGameProfile }> = ({ profile }) => {
 const Settings: FC<{ token: string }> = ({ token }) => {
   const client = useQueryClient();
   const key = [queryKeys.profiling, token];
-  const { data: state, error } = useQuery({ queryKey: key, queryFn: () => getProfiling(token), retry: false });
+  const { data: state, error } = useQuery({
+    queryKey: key,
+    queryFn: async () => getProfiling(token),
+    retry: false,
+  });
   const change = useMutation({
-    mutationFn: (choice: Omit<TProfiling, 'build'>) => putProfiling(token, choice),
+    mutationFn: async (choice: Omit<TProfiling, 'build'>) => putProfiling(token, choice),
     onSuccess: (next) => {
       client.setQueryData(key, next);
       client.invalidateQueries({ queryKey: [queryKeys.templateShare] });
     },
   });
   const erase = useMutation({
-    mutationFn: () => deleteProfiles(token),
+    mutationFn: async () => deleteProfiles(token),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: [queryKeys.profile] });
       client.invalidateQueries({ queryKey: [queryKeys.templateShare] });
@@ -163,47 +204,70 @@ const Settings: FC<{ token: string }> = ({ token }) => {
   });
   const failure = error ?? change.error ?? erase.error;
 
-  if (state === null) return <p className="analyse-note">Aucun jar actif : soumettez un jar pour le profiler.</p>;
+  if (state === null) {
+    return <p className="analyse-note">Aucun jar actif : soumettez un jar pour le profiler.</p>;
+  }
   return (
     <div className="profile-settings">
       {state && (
         <fieldset disabled={change.isPending}>
           <legend>
-            Build actif{' '}<code>{state.build}</code>
+            Build actif <code>{state.build}</code>
           </legend>
           <label>
-            <input type="checkbox" checked={state.private} onChange={(e) => change.mutate({ private: e.target.checked, public: false })} /> Profiler ses parties du
-            ladder (+5 % de temps par coup, jamais en tournoi)
+            <input
+              type="checkbox"
+              checked={state.private}
+              onChange={(e) => change.mutate({ private: e.target.checked, public: false })}
+            />{' '}
+            Profiler ses parties du ladder (+5 % de temps par coup, jamais en tournoi)
           </label>
           <label>
-            <input type="checkbox" checked={state.public} disabled={!state.private} onChange={(e) => change.mutate({ private: true, public: e.target.checked })} />{' '}
-            Publier la part du gabarit : temps dans le code de départ du cours, sans arbre ni profondeur
+            <input
+              type="checkbox"
+              checked={state.public}
+              disabled={!state.private}
+              onChange={(e) => change.mutate({ private: true, public: e.target.checked })}
+            />{' '}
+            Publier la part du gabarit : temps dans le code de départ du cours, sans arbre ni
+            profondeur
           </label>
         </fieldset>
       )}
       <button
         type="button"
         disabled={erase.isPending}
-        onClick={() => window.confirm("Effacer tous les profils de l'équipe, part publiée comprise ?") && erase.mutate()}
+        onClick={() =>
+          window.confirm("Effacer tous les profils de l'équipe, part publiée comprise ?") &&
+          erase.mutate()
+        }
       >
         Effacer tous nos profils
       </button>
       {erase.data && <span role="status"> {erase.data.deleted} profils effacés.</span>}
-      {failure && <p className="submit-status" data-state="error" role="alert">{failure.message}</p>}
+      {failure && (
+        <p className="submit-status" data-state="error" role="alert">
+          {failure.message}
+        </p>
+      )}
     </div>
   );
 };
 
 // Part publiée de chaque côté de la partie ; rien si aucune équipe ne publie.
 const TemplateShares: FC<{ game: TGame }> = ({ game }) => {
-  const sides = (['red', 'black'] as const).flatMap((c) => (game[c].build ? [{ team: game[c].team, build: game[c].build! }] : []));
+  const sides = (['red', 'black'] as const).flatMap((c) =>
+    game[c].build ? [{ team: game[c].team, build: game[c].build }] : [],
+  );
   const shares = useQuery({
     queryKey: [queryKeys.templateShare, game.id],
-    queryFn: () => Promise.all(sides.map((s) => getTemplateShare(s.team, s.build))),
+    queryFn: async () => Promise.all(sides.map(async (s) => getTemplateShare(s.team, s.build))),
     staleTime: 60_000,
   });
   const published = (shares.data ?? []).flatMap((s) => (s ? [s] : []));
-  if (!published.length) return null;
+  if (published.length === 0) {
+    return null;
+  }
   return (
     <>
       <h3>Part du gabarit publiée</h3>
@@ -226,7 +290,7 @@ const ProfileSection: FC<{ game: TGame }> = ({ game }) => {
   const [draft, setDraft] = useState('');
   const profile = useQuery({
     queryKey: [queryKeys.profile, game.id, token],
-    queryFn: () => getProfile(game.id, token),
+    queryFn: async () => getProfile(game.id, token),
     enabled: Boolean(token),
     retry: false,
   });
@@ -260,7 +324,10 @@ const ProfileSection: FC<{ game: TGame }> = ({ game }) => {
       ) : (
         <form className="profile-form" onSubmit={handleSubmit}>
           <label className="field" htmlFor="profile-token">
-            <span>Token de l'équipe : votre profil dans cette partie, s'il existe. Il reste dans cet onglet.</span>
+            <span>
+              Token de l'équipe : votre profil dans cette partie, s'il existe. Il reste dans cet
+              onglet.
+            </span>
             <input
               id="profile-token"
               type="password"

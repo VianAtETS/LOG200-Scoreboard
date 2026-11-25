@@ -21,7 +21,9 @@ export function callTree(paths: Record<string, number>, samples: number): TCallN
   for (const [path, n] of Object.entries(paths)) {
     let node = root;
     for (const name of path.split('>')) {
-      if (!node.kids.has(name)) node.kids.set(name, { self: 0, total: 0, kids: new Map() });
+      if (!node.kids.has(name)) {
+        node.kids.set(name, { self: 0, total: 0, kids: new Map() });
+      }
       node = node.kids.get(name)!;
       node.total += n;
     }

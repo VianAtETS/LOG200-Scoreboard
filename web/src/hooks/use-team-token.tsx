@@ -16,8 +16,11 @@ export const useTeamToken = () => {
   const save = useCallback((value: string) => {
     setToken(value);
     try {
-      if (value) sessionStorage.setItem(KEY, value);
-      else sessionStorage.removeItem(KEY);
+      if (value) {
+        sessionStorage.setItem(KEY, value);
+      } else {
+        sessionStorage.removeItem(KEY);
+      }
     } catch {
       // Stockage indisponible : le token vit le temps de la page.
     }
