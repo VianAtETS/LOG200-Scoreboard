@@ -3,6 +3,8 @@ import type { TColor, TGameRow } from '@/types/games.types';
 import type { TSummary, TTeamRating } from '@/types/summary.types';
 import { isRemote, ratingOf } from './elo.ts';
 
+const COLORS: readonly TColor[] = ['red', 'black'];
+
 export type TArchiveOption = {
   team: string;
   build: string;
@@ -89,7 +91,7 @@ export function archivedRows(
     if (verified && isRemote(game)) {
       continue;
     }
-    for (const color of ['red', 'black'] as TColor[]) {
+    for (const color of COLORS) {
       const side = game[color];
       const id = archiveKey(side.team, side.build);
       const option = wanted.get(id);

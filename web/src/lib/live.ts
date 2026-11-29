@@ -124,11 +124,11 @@ export function connectLive(
   const open = (): void => {
     let joined = false;
     socket = new WebSocket(url);
-    socket.addEventListener('message', (event) => {
-      let msg: TLiveMessage;
-      if (typeof event.data !== 'string') {
+    socket.addEventListener('message', (event: MessageEvent<string | Blob | ArrayBuffer>) => {
+      if (event.data instanceof Blob || event.data instanceof ArrayBuffer) {
         return;
       }
+      let msg: TLiveMessage;
       try {
         // The ladder WebSocket protocol in docs/formats.md is not validated at runtime.
         // oxlint-disable-next-line typescript/no-unsafe-assignment

@@ -1,13 +1,23 @@
 import { useGetGame } from '@/dao/hooks/use-games';
 import { useGetSummary } from '@/dao/hooks/use-ladder';
 import { useSearchParam } from '@/hooks/use-search-param';
+import type { TSeries } from '@/lib/analysis';
 import { RED } from '@/lib/replay';
 import type { TStep } from '@/lib/replay';
 import type { TColor, TGame } from '@/types/games.types';
 import { useCallback, useEffect, useState } from 'react';
-import type { Point, Timed } from './analyse-views';
 
-const COLORS = ['red', 'black'] as const;
+export const COLORS = ['red', 'black'] as const;
+
+export const MEASURES: { key: keyof TSeries; label: string; hint: string }[] = [
+  { key: 'terr', label: 'Territoire', hint: "cases atteintes avant l'adversaire" },
+  { key: 'mob', label: 'Mobilité', hint: 'cases atteignables en un coup' },
+  { key: 'reg', label: 'Région', hint: 'cases encore accessibles' },
+];
+
+export type Point = { color: TColor; at: number; value: number };
+
+export type Timed = { color: TColor; at: number; ms: number };
 
 type TMoveData = {
   timed: Timed[];
@@ -111,12 +121,14 @@ export function useAnalysisNavigation(stepCount: number, crit: number[]): TAnaly
   return { last, k, go, prevCrit, nextCrit };
 }
 
-export function useAnalysisSources(): {
+type TAnalysisSources = {
   summaryQuery: ReturnType<typeof useGetSummary>;
   gameQuery: ReturnType<typeof useGetGame>;
   gameParam: string | null;
   row: Parameters<typeof useGetGame>[0];
-} {
+};
+
+export function useAnalysisSources(): TAnalysisSources {
   const summaryQuery = useGetSummary();
   const [gameParam] = useSearchParam('game');
   const row =

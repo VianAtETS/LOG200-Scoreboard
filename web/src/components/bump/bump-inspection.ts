@@ -4,6 +4,7 @@ import { valueAt } from './bump.utils';
 import type { TChartMetric, TGeometry } from './bump.utils';
 
 export type TStandingRow = { team: string; p: TRankPoint; before: TRankPoint | undefined };
+export type TInspectionTarget = { col: number; team: string | null };
 
 export const clampColumn = (col: number, count: number): number =>
   Math.max(0, Math.min(count - 1, col));
@@ -37,7 +38,7 @@ export function targetAt(
   count: number,
   horizontal: number,
   vertical: number,
-): { col: number; team: string | null } {
+): TInspectionTarget {
   const col = clampColumn(
     Math.round(((horizontal - geom.margin.left) / geom.inner.w) * (count - 1)),
     count,

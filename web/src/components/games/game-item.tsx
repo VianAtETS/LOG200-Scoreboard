@@ -1,5 +1,5 @@
 import { NodeBadge, RemoteBadge } from '@/components/badge/badge';
-import { REASONS } from '@/components/replay/replay.data';
+import { reasonLabel } from '@/components/replay/replay.data';
 import { fullFormat, roundDelta, shortWhen, signed } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { TColor, TGameRow, TRatingChange, TSide } from '@/types/games.types';
@@ -77,7 +77,7 @@ const GameItem: FC<Props> = ({
         {side(right)}
         <span className="meta">
           {game.node && <NodeBadge />}
-          {`${REASONS[game.reason] ?? game.reason}, ${game.moves} coups, ${Math.round(game.duration_ms / 1000)} s`}
+          {`${reasonLabel(game.reason)}, ${game.moves} coups, ${Math.round(game.duration_ms / 1000)} s`}
         </span>
       </button>
     </li>

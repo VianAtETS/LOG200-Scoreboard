@@ -2,7 +2,9 @@
 export const GLOBAL = '';
 
 // Fenêtres des graphes en ms ; une valeur absente vaut "Tout".
-export const WINDOWS: Record<string, number> = { '1h': 36e5, '24h': 864e5, '7j': 6048e5 };
+export const WINDOWS = { '1h': 36e5, '24h': 864e5, '7j': 6048e5 } as const;
+export type TWindowKey = keyof typeof WINDOWS;
+export type TWindow = TWindowKey | typeof GLOBAL;
 
 export const WINDOW_OPTIONS = [
   { value: '1h', label: '1 h' },
@@ -11,5 +13,7 @@ export const WINDOW_OPTIONS = [
   { value: GLOBAL, label: 'Tout' },
 ];
 
-export const windowOf = (value: string | null): string =>
-  value !== null && value in WINDOWS ? value : GLOBAL;
+const isWindowKey = (value: string | null): value is TWindowKey =>
+  value !== null && Object.hasOwn(WINDOWS, value);
+
+export const windowOf = (value: string | null): TWindow => (isWindowKey(value) ? value : GLOBAL);

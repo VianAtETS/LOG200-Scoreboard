@@ -3470,7 +3470,7 @@ details[open] > summary ~ * {
     box-shadow: 0 0 0 1.5px var(--color-pawn-rim);
 }
 
-.queue-tree[data-shape='list'] ~ .queue-foot .queue-fine {
+.queue-tree[data-layout='list'] ~ .queue-foot .queue-fine {
     display: none;
 }
 

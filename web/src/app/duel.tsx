@@ -23,18 +23,20 @@ const choice = (requested: string | undefined, fallback: string | undefined): st
   return fallback === undefined || fallback === '' ? ALL : fallback;
 };
 
-const duelSides = (
-  teams: string[],
-  chosen: string[],
-  ready: boolean,
-): { team: string; build?: string }[] | null => {
+type TSideChoice = { team: string; build?: string };
+
+const duelSides = (teams: string[], chosen: string[], ready: boolean): TSideChoice[] | null => {
   if (teams.length !== 2 || !ready) {
     return null;
   }
-  return teams.map((team, index) => ({
-    team,
-    ...(chosen[index] === ALL || chosen[index] === undefined ? {} : { build: chosen[index] }),
-  }));
+  return teams.map((team, index) => {
+    const side: TSideChoice = { team };
+    const build = chosen[index];
+    if (build !== undefined && build !== ALL) {
+      side.build = build;
+    }
+    return side;
+  });
 };
 
 const displayName = (team: string, build: string, builds: Map<string, string[]>): string =>

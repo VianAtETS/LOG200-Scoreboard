@@ -17,11 +17,13 @@ type Props = {
   versionOf: (team: string, build?: string) => string;
 };
 
-function describePosition(replay: TReplay): {
+type TPositionDescription = {
   moveCount: string;
   moveText: React.ReactNode;
   boardLabel: string;
-} {
+};
+
+function describePosition(replay: TReplay): TPositionDescription {
   const { steps, moveMs, index } = replay;
   const step = steps[index];
   const total = steps.length - 1;

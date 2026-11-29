@@ -379,7 +379,7 @@ const profiling = { build: 'golden0000000000', private: false, public: false };
 let profiles = true;
 
 function bearer(req) {
-  return /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1]?.trim();
+  return /^Bearer (?<token>.+)$/u.exec(req.headers.authorization ?? '')?.groups?.token?.trim();
 }
 
 function profile(req, res, id) {
@@ -435,7 +435,7 @@ function profile(req, res, id) {
 
 function setProfiling(req, res) {
   const chunks = [];
-  req.on('data', (c) => chunks.push(c));
+  req.on('data', (chunk) => chunks.push(chunk));
   req.on('end', () => {
     const choice = JSON.parse(Buffer.concat(chunks).toString() || '{}');
     if (choice.public && !choice.private) {
@@ -452,51 +452,51 @@ function setProfiling(req, res) {
 // Comme stats_heatmap.sql : par build de `team`, hors tournois, arrivées et cases détruites de ses coups.
 function heatmaps(team) {
   const builds = new Map();
-  for (const g of lines.map((l) => JSON.parse(l))) {
-    if (g.tournament) {
+  for (const line of lines) {
+    const game = JSON.parse(line);
+    if (game.tournament) {
       continue;
     }
     for (const color of ['red', 'black']) {
-      if (g[color].team !== team) {
+      if (game[color].team !== team) {
         continue;
       }
-      const build = g[color].build ?? null;
+      const build = game[color].build ?? null;
       if (!builds.has(build)) {
         builds.set(build, { build, games: 0, moves: {}, blocks: {} });
       }
-      const h = builds.get(build);
-      h.games++;
+      const entry = builds.get(build);
+      entry.games += 1;
       // L'ouverture a un nombre pair de demi-coups : le rouge joue les coups pairs.
-      g.moves.forEach((m, i) => {
+      for (const [i, move] of game.moves.entries()) {
         if ((i % 2 === 0) !== (color === 'red')) {
-          return;
+          continue;
         }
-        const [, to, block] = m.split('-');
-        h.moves[to] = (h.moves[to] ?? 0) + 1;
-        h.blocks[block] = (h.blocks[block] ?? 0) + 1;
-      });
+        const [, to, block] = move.split('-');
+        entry.moves[to] = (entry.moves[to] ?? 0) + 1;
+        entry.blocks[block] = (entry.blocks[block] ?? 0) + 1;
+      }
     }
   }
   return [...builds.values()];
 }
 
-const server = createServer((req, res) => {
-  const pathname = nodePath.normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+function handleApiRequest(req, res, pathname) {
   if (pathname === '/api/version') {
     text(res, '0.0.0-golden');
-    return;
+    return true;
   }
   if (pathname === '/api/health') {
     text(res, 'ok');
-    return;
+    return true;
   }
   if (pathname === '/api/submit' && req.method === 'PUT') {
     submit(req, res);
-    return;
+    return true;
   }
   if (pathname.startsWith('/api/submit/')) {
     verdict(req, res, pathname.slice('/api/submit/'.length));
-    return;
+    return true;
   }
   if (pathname === '/api/openapi.json') {
     json(res, {
@@ -504,49 +504,49 @@ const server = createServer((req, res) => {
       info: { title: 'Ladder (golden)', version: '0' },
       paths: {},
     });
-    return;
+    return true;
   }
-  if (/^\/api\/games\/[^/]+\/profile$/.test(pathname)) {
+  if (/^\/api\/games\/[^/]+\/profile$/u.test(pathname)) {
     profile(req, res, pathname.split('/')[3]);
-    return;
+    return true;
   }
   if (pathname === '/api/profiling' || pathname === '/api/profiles') {
     if (!bearer(req)) {
       text(res, "token d'équipe absent ou inconnu", 401);
-      return;
+      return true;
     }
     if (req.method === 'PUT') {
       setProfiling(req, res);
-      return;
+      return true;
     }
     if (req.method !== 'DELETE') {
       json(res, profiling);
-      return;
+      return true;
     }
     const deleted = profiles ? 12 : 0;
     profiles = false;
     json(res, { deleted });
-    return;
+    return true;
   }
   if (pathname === '/api/stats/template-share') {
-    const q = new URL(req.url, 'http://x').searchParams;
+    const params = new URL(req.url, 'http://x').searchParams;
     if (!profiling.public) {
       text(res, 'aucune part publiée', 404);
-      return;
+      return true;
     }
     json(res, {
-      team: q.get('team'),
-      build: q.get('build'),
+      team: params.get('team'),
+      build: params.get('build'),
       games: 12,
       samples: 29_760,
       methods: { 'Client.main': 0.2, 'GameConnection.readMessage': 0.5 },
       others: 99.3,
     });
-    return;
+    return true;
   }
   if (pathname === '/api/stats/heatmap') {
     json(res, heatmaps(new URL(req.url, 'http://x').searchParams.get('team')));
-    return;
+    return true;
   }
   if (pathname.startsWith('/api/games/')) {
     const game = games.get(pathname.slice('/api/games/'.length));
@@ -555,6 +555,14 @@ const server = createServer((req, res) => {
     } else {
       json(res, 'absent', 404);
     }
+    return true;
+  }
+  return false;
+}
+
+const server = createServer((req, res) => {
+  const pathname = nodePath.normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (pathname.startsWith('/api/') && handleApiRequest(req, res, pathname)) {
     return;
   }
   if (pathname === '/data/live.json') {

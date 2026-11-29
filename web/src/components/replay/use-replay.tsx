@@ -34,6 +34,11 @@ export type TReplayActions = {
   current: () => TReplay;
 };
 
+export type TReplayState = {
+  replay: TReplay;
+  actions: TReplayActions;
+};
+
 const initialReplay = (): TReplay => ({
   id: null,
   game: null,
@@ -46,12 +51,9 @@ const initialReplay = (): TReplay => ({
   message: null,
 });
 
-const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
 // Replay de la page Classement. L'état vit aussi dans une ref : les minuteries et les réponses en retard
 // lisent toujours le dernier.
-const useReplay = (): { replay: TReplay; actions: TReplayActions } => {
+const useReplay = (): TReplayState => {
   const [replay, setReplay] = useState<TReplay>(initialReplay);
   const ref = useRef(replay);
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -91,7 +93,8 @@ const useReplay = (): { replay: TReplay; actions: TReplayActions } => {
           game = await getGame(row);
         } catch (error) {
           if (current === seq.current) {
-            commit({ message: `Partie pas encore disponible (${errorMessage(error)}).` });
+            const detail = error instanceof Error ? error.message : String(error);
+            commit({ message: `Partie pas encore disponible (${detail}).` });
           }
           return;
         }

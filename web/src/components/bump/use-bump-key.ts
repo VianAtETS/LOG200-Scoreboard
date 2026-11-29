@@ -36,15 +36,15 @@ export function useBumpKey({
       }
       const current = col ?? columns.length - 1;
       const page = Math.max(1, Math.round(columns.length / PAGE_DIVISOR));
-      const moves: Record<string, number> = {
-        ArrowLeft: current - 1,
-        ArrowRight: current + 1,
-        PageUp: current - page,
-        PageDown: current + page,
-        Home: 0,
-        End: columns.length - 1,
-      };
-      const destination = moves[event.key];
+      const moves = new Map<string, number>([
+        ['ArrowLeft', current - 1],
+        ['ArrowRight', current + 1],
+        ['PageUp', current - page],
+        ['PageDown', current + page],
+        ['Home', 0],
+        ['End', columns.length - 1],
+      ]);
+      const destination = moves.get(event.key);
       if (destination !== undefined) {
         show(destination);
       } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {

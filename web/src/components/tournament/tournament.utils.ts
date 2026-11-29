@@ -1,11 +1,14 @@
 import { tournamentDuration } from '@/lib/estimate';
-import type { TBracketSide, TTournament } from '@/types/tournament.types';
+import type { TBracketSide, TMatchStatus, TTournament } from '@/types/tournament.types';
 
 export const SIDES: [TBracketSide, string][] = [
   ['winners', 'Tableau principal'],
   ['losers', 'Repêchage'],
 ];
-export const MATCH_STATUS: Record<string, string> = { running: 'en cours', suspended: 'suspendu' };
+export const MATCH_STATUS: Partial<Record<TMatchStatus, string>> = {
+  running: 'en cours',
+  suspended: 'suspendu',
+};
 export const PREVIEW = 'apercu';
 // Tournois terminés qui calibrent la durée prévue.
 export const CALIBRATION = 5;

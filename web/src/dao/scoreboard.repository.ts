@@ -15,6 +15,7 @@ import type { TTournament, TTournamentIndex } from '@/types/tournament.types';
 
 const HTTP_OK = 200;
 const HTTP_ACCEPTED = 202;
+const HTTP_NOT_FOUND = 404;
 const POLL_MS = 3000;
 const noStore: RequestInit = { cache: 'no-store' };
 
@@ -48,7 +49,7 @@ export async function getRunning(): Promise<TRunningGame[]> {
   if (!res.ok) {
     return [];
   }
-  // live.json is a ladder snapshot with a games array; it is not validated at runtime.
+  // SAFETY: live.json is published by the ladder as `{ games: TRunningGame[] }`.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const data = (await res.json()) as { games: TRunningGame[] };
   return data.games;
@@ -100,7 +101,7 @@ export async function getDuelPairs([first, second]: TDuelSide[]): Promise<TDuelP
 }
 
 // Cartes de chaleur de chaque build de l'équipe, hors tournois.
-export const getHeatmaps = async (team: string) =>
+export const getHeatmaps = async (team: string): Promise<THeatmap[]> =>
   json<THeatmap[]>(`${API}/stats/heatmap?${new URLSearchParams({ team })}`);
 
 // shortcut: ladder d'avant la base (lignes avec `at`), le temps que page et ladder se déploient ; à retirer ensuite.
@@ -179,7 +180,7 @@ export async function getLatestRelease(): Promise<string | undefined> {
   if (!response.ok) {
     return undefined;
   }
-  // GitHub release responses supply tag_name; the payload is not validated at runtime.
+  // SAFETY: GitHub's latest release API returns a JSON object with string `tag_name`.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const { tag_name: tag } = (await response.json()) as { tag_name: string };
   try {
@@ -233,29 +234,44 @@ async function asTeam<T>(path: string, token: string, init: RequestInit = {}): P
     cache: 'no-store',
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (res.status === 404) {
+  if (res.status === HTTP_NOT_FOUND) {
     return null;
   }
   if (!res.ok) {
-    throw new Error((await res.text()).trim() || `HTTP ${res.status}`);
+    const body = await res.text();
+    throw new Error(body.trim() || `HTTP ${res.status}`);
   }
+  // Team endpoints follow the ladder JSON contracts, without runtime validation.
+  // oxlint-disable-next-line typescript/no-unsafe-return
   return res.json();
 }
 
-export const getProfile = async (game: string, token: string) =>
+export const getProfile = async (game: string, token: string): Promise<TGameProfile | null> =>
   asTeam<TGameProfile>(`/games/${encodeURIComponent(game)}/profile`, token);
 
 // `null` : aucun jar actif.
-export const getProfiling = async (token: string) => asTeam<TProfiling>('/profiling', token);
+export const getProfiling = async (token: string): Promise<TProfiling | null> =>
+  asTeam<TProfiling>('/profiling', token);
 
-export const putProfiling = async (token: string, choice: Omit<TProfiling, 'build'>) =>
+export const putProfiling = async (
+  token: string,
+  choice: Omit<TProfiling, 'build'>,
+): Promise<TProfiling | null> =>
   asTeam<TProfiling>('/profiling', token, { method: 'PUT', body: JSON.stringify(choice) });
 
-export const deleteProfiles = async (token: string) =>
+export const deleteProfiles = async (token: string): Promise<{ deleted: number } | null> =>
   asTeam<{ deleted: number }>('/profiles', token, { method: 'DELETE' });
 
 // `null` : part non publiée.
-export async function getTemplateShare(team: string, build: string) {
+export async function getTemplateShare(
+  team: string,
+  build: string,
+): Promise<TTemplateShare | null> {
   const res = await fetch(`${API}/stats/template-share?${new URLSearchParams({ team, build })}`);
-  return res.ok ? (res.json() as Promise<TTemplateShare>) : null;
+  if (!res.ok) {
+    return null;
+  }
+  // Template share responses follow TTemplateShare, without runtime validation.
+  // oxlint-disable-next-line typescript/no-unsafe-return
+  return res.json();
 }

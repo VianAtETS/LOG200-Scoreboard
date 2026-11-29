@@ -28,7 +28,7 @@ type ViewProps = {
 
 type FrameProps = {
   lede: ReactNode;
-  shape?: 'list' | 'tree';
+  layout?: 'list' | 'tree';
   children: ReactNode;
 };
 
@@ -103,7 +103,7 @@ const QueueKey: FC = () => (
 );
 
 // oxlint-disable-next-line react/no-multi-comp -- provides the dialog shell for both loading and queue views.
-const QueueFrame: FC<FrameProps> = ({ lede, shape, children }) => (
+const QueueFrame: FC<FrameProps> = ({ lede, layout, children }) => (
   <>
     <header className="queue-head">
       <div>
@@ -125,7 +125,7 @@ const QueueFrame: FC<FrameProps> = ({ lede, shape, children }) => (
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
       aria-label="Arbre de la file d'attente"
-      data-shape={shape}
+      data-layout={layout}
     >
       {children}
     </div>
@@ -228,14 +228,14 @@ const QueueView: FC<ViewProps> = ({ teams, running, announced }) => {
     teams === null
       ? "Ce ladder ne publie pas encore sa file d'attente."
       : 'Aucune équipe en file pour le moment.';
-  const shape = (teams?.length ?? 0) >= LIST_FROM ? 'list' : 'tree';
+  const layout = (teams?.length ?? 0) >= LIST_FROM ? 'list' : 'tree';
   return teams === null || teams.length === 0 ? (
     <QueueFrame lede={null}>
       <p className="queue-empty">{text}</p>
     </QueueFrame>
   ) : (
-    <QueueFrame lede={lede} shape={shape}>
-      {shape === 'list' ? (
+    <QueueFrame lede={lede} layout={layout}>
+      {layout === 'list' ? (
         <QueueList teams={teams} marks={marks} next={next} />
       ) : (
         <QueueTree teams={teams} marks={marks} next={next} drawKey={drawKey} />

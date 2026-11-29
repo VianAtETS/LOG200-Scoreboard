@@ -1,14 +1,14 @@
 import { NodeBadge, RemoteBadge } from '@/components/badge/badge';
 import type { TColor, TGame } from '@/types/games.types';
 import type { FC } from 'react';
-import { ENDINGS } from './replay.data';
+import { endingLabel } from './replay.data';
 
 const GameInfo: FC<{ game: TGame; versionOf: (team: string, build?: string) => string }> = ({
   game,
   versionOf,
 }) => {
   const loser = game.winner === 'red' ? 'black' : 'red';
-  const ending = ENDINGS[game.reason]?.(game[loser].team) ?? game.reason;
+  const ending = endingLabel(game.reason, game[loser].team);
   const player = (color: TColor): React.ReactNode => (
     <>
       <strong>

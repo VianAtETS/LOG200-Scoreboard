@@ -2,12 +2,11 @@
 
 import type { TGameRow, TRatingChange, TRatingKey, TSide } from '@/types/games.types';
 
+export type TJsonlParseResult<T> = { games: T[]; skipped: number };
+export type THeadToHeadRecord = { wins: number; games: number };
+
 // Lignes illisibles (dont une derniere ligne en cours d'ecriture) et versions inconnues ignorees.
-// Callers select the published JSONL row format; this parser only checks its version.
-// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-export function parseJsonl<T extends { v: number } = TGameRow>(
-  text: string,
-): { games: T[]; skipped: number } {
+export function parseJsonl<T extends { v: number } = TGameRow>(text: string): TJsonlParseResult<T> {
   const games: T[] = [];
   let skipped = 0;
   for (const line of text.split('\n')) {
@@ -15,7 +14,7 @@ export function parseJsonl<T extends { v: number } = TGameRow>(
       continue;
     }
     try {
-      // The caller supplies the row type for this published JSONL file.
+      // SAFETY: callers supply the published JSONL row contract and `v === 1` is verified below.
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion
       const game = JSON.parse(line) as T;
       if (game.v === 1) {
@@ -77,7 +76,7 @@ export function record(
   team: string,
   opponent: string,
   build?: string,
-): { wins: number; games: number } {
+): THeadToHeadRecord {
   let wins = 0;
   let played = 0;
   for (const game of games) {

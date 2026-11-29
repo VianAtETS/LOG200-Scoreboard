@@ -1,14 +1,14 @@
-import { BuildHeatmaps } from '@/components/analysis/heatmap';
 import { ProfileSection } from '@/components/profile/profile-section';
 // Page analyse : une partie rejouée coup par coup avec la mobilité, le territoire et la région de chaque
 // couleur, ses coups critiques et son point de bascule (lib/analysis.ts). Sans ?game=, la dernière partie.
 
 import {
+  AnalysisBoard,
+  AnalysisCharts,
+  AnalysisMoves,
   AnalysisStats,
+  BuildHeatmaps,
   moveData,
-  renderBoard,
-  renderCharts,
-  renderMoves,
   useAnalysisNavigation,
   useAnalysisSources,
 } from './analyse-parts';
@@ -70,9 +70,29 @@ const AnalysePageContent = (): React.JSX.Element => {
 
         {game && analysis && step && (
           <>
-            {renderBoard({ step, k, last, prevCrit, nextCrit, go, analysis, name })}
-            {renderMoves({ steps, k, go, analysis, moverOf })}
-            {renderCharts({ analysis, game, timed, depths, rates, last, k, crit, go, name })}
+            <AnalysisBoard
+              step={step}
+              k={k}
+              last={last}
+              prevCrit={prevCrit}
+              nextCrit={nextCrit}
+              go={go}
+              analysis={analysis}
+              name={name}
+            />
+            <AnalysisMoves steps={steps} k={k} go={go} analysis={analysis} moverOf={moverOf} />
+            <AnalysisCharts
+              analysis={analysis}
+              game={game}
+              timed={timed}
+              depths={depths}
+              rates={rates}
+              last={last}
+              k={k}
+              crit={crit}
+              go={go}
+              name={name}
+            />
             <AnalysisStats
               analysis={analysis}
               timed={timed}

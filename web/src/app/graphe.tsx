@@ -5,7 +5,7 @@ import { BumpChart } from '@/components/bump/bump-chart';
 import { WindowRadio } from '@/components/controls/window-radio';
 import { TeamPicker } from '@/components/picker/team-picker';
 import { useSearchParam } from '@/hooks/use-search-param';
-import { WINDOWS, WINDOW_OPTIONS, windowOf } from '@/lib/constants';
+import { GLOBAL, WINDOWS, WINDOW_OPTIONS, windowOf } from '@/lib/constants';
 import { withProviders } from '@/providers/with-providers';
 import { useCallback } from 'react';
 import type { JSX } from 'react';
@@ -25,7 +25,7 @@ const GraphePageContent = (): JSX.Element => {
   // Absent : le top 10, qui suit le classement ; vide : aucune équipe.
   const [teamsParam, setTeamsParam] = useSearchParam('teams', true);
   const window = windowOf(windowParam);
-  const duration = WINDOWS[window] ?? Infinity;
+  const duration = window === GLOBAL ? Infinity : WINDOWS[window];
   const metric = metricParam === 'elo' ? 'rating' : 'rank';
 
   const {

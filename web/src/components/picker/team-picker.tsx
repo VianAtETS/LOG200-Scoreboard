@@ -11,6 +11,7 @@ import type {
   PointerEventHandler,
   RefObject,
 } from 'react';
+import { TeamChips } from './team-chips';
 
 type Props = {
   // Classement de la session, meilleure d'abord.
@@ -67,7 +68,7 @@ type TPicker = {
   handleInput: (event: ChangeEvent<HTMLInputElement>) => void;
   handleClear: () => void;
   handleToggle: () => void;
-  remove: (event: MouseEvent<HTMLButtonElement>) => void;
+  handleRemove: (event: MouseEvent<HTMLButtonElement>) => void;
   handlePick: (event: MouseEvent<HTMLLIElement>) => void;
 };
 
@@ -221,46 +222,8 @@ function usePicker(
     handleClear,
     handleToggle,
     handlePick,
-    remove: (event: MouseEvent<HTMLButtonElement>): void => remove(event.currentTarget.value),
+    handleRemove: (event: MouseEvent<HTMLButtonElement>): void => remove(event.currentTarget.value),
   };
-}
-
-function renderChips(
-  selected: string[],
-  chipsLabel: string,
-  color: Props['color'],
-  idle: Props['idle'],
-  remove: TPicker['remove'],
-): React.JSX.Element {
-  return (
-    <ul id="chips" className="chips" aria-label={chipsLabel}>
-      {selected.map((team) => {
-        const quiet = idle?.(team) ?? false;
-        return (
-          <li
-            key={team}
-            className={cn('chip', quiet && 'idle')}
-            title={quiet ? `${team} : aucune partie dans cette fenêtre` : team}
-          >
-            {color && (
-              // oxlint-disable-next-line react-perf/jsx-no-new-object-as-prop -- A per-team native colour swatch does not benefit from memoization.
-              <span className="chip-dot" aria-hidden="true" style={{ background: color(team) }} />
-            )}
-            <span>{team}</span>
-            <button
-              type="button"
-              className="chip-remove"
-              aria-label={`Retirer ${team}`}
-              value={team}
-              onClick={remove}
-            >
-              ×
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 const TeamPicker: FC<Props> = ({
@@ -286,7 +249,13 @@ const TeamPicker: FC<Props> = ({
       onBlur={picker.handleBlur}
       onClick={picker.handleFieldClick}
     >
-      {renderChips(selected, chipsLabel, color, idle, picker.remove)}
+      <TeamChips
+        selected={selected}
+        chipsLabel={chipsLabel}
+        color={color}
+        idle={idle}
+        onRemove={picker.handleRemove}
+      />
       <input
         ref={field}
         id="picker-input"

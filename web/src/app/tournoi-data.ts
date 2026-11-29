@@ -164,10 +164,12 @@ export function tournamentTiming(
 
 export type { TTournament } from '@/types/tournament.types';
 
-export function useTournamentFeeds(): {
+type TTournamentFeeds = {
   model: ReturnType<typeof useGetModel>['data'];
   running: ReturnType<typeof useGetRunning>['data'];
-} {
+};
+
+export function useTournamentFeeds(): TTournamentFeeds {
   const { data: model } = useGetModel();
   const { data: running } = useGetRunning();
   return { model, running };

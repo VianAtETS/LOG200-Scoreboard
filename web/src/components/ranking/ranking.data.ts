@@ -27,8 +27,10 @@ export const PACE_WARN = 0.8;
 
 export const DEFAULT_STATS = { pace: 'p95', record: 'all', elo: 'rating' } as const;
 
+type TStatOption = string | readonly [label: string, title: string];
+
 export const statOf = <T extends string>(
-  stats: Record<T, unknown>,
+  stats: Record<T, TStatOption>,
   value: string | null,
   fallback: T,
 ): T => {
@@ -76,11 +78,13 @@ export const winRate = (rating: TTeamRating): number | undefined =>
 
 const teamNames = new Intl.Collator('fr', { numeric: true, sensitivity: 'base' });
 
+export type TRankingView = { rows: TRankingRow[]; ranks: Map<string, number> };
+
 export function rankingView(
   ratings: readonly TRankingRow[],
   sort: TRankingSort,
   measures: { elo: TEloStat; record: TRecordStat; pace: TPaceStat },
-): { rows: TRankingRow[]; ranks: Map<string, number> } {
+): TRankingView {
   const ranks = new Map<string, number>();
   let rank = 0;
   for (const rating of ratings) {

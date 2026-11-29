@@ -40,11 +40,9 @@ const AXIS_ARROW_HEIGHT = 4;
 const AXIS_LABEL_OFFSET = 13;
 const depthStyle = (depth: number): TDepthStyle => ({ '--d': depth });
 
-function geometry(
-  nodes: TQueueNode[],
-  at: Map<string, TPoint>,
-  next: number,
-): { center: (index: number) => TPoint; trail: string } {
+type TQueueGeometry = { center: (index: number) => TPoint; trail: string };
+
+function geometry(nodes: TQueueNode[], at: Map<string, TPoint>, next: number): TQueueGeometry {
   const center = (index: number): TPoint => {
     const node = nodes[index];
     const point = node === undefined ? undefined : at.get(node.id);

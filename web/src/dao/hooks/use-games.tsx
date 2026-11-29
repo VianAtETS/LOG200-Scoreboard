@@ -8,7 +8,7 @@ import {
 } from '@/dao/scoreboard.repository';
 import { tail, tailState } from '@/lib/tail';
 import type { TTailState } from '@/lib/tail';
-import type { TDuelSide, TGame, TGameRow, TTimelineRow } from '@/types/games.types';
+import type { TDuelSide, TGame, TGameRow, THeatmap, TTimelineRow } from '@/types/games.types';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useRef } from 'react';
@@ -117,7 +117,7 @@ export const useGetDuelPairs = (
 
 // Cartes de chaleur des builds d'une équipe. Des milliers de parties : lues une fois par visite, la
 // suivante ne change presque rien.
-export const useGetHeatmaps = (team: string) =>
+export const useGetHeatmaps = (team: string): UseQueryResult<THeatmap[]> =>
   useQuery({
     queryKey: [queryKeys.heatmaps, team],
     queryFn: async () => getHeatmaps(team),

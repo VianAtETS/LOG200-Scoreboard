@@ -1,10 +1,11 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
 import type { RefObject } from 'react';
 
+type TScrollEdges = { less: boolean; more: boolean };
+type TScrollEdgesResult = { edges: TScrollEdges; onScroll: () => void };
+
 // Ombres .less / .more d'une zone qui défile : du contenu caché au-dessus ou en dessous.
-const useScrollEdges = (
-  ref: RefObject<HTMLElement | null>,
-): { edges: { less: boolean; more: boolean }; onScroll: () => void } => {
+const useScrollEdges = (ref: RefObject<HTMLElement | null>): TScrollEdgesResult => {
   const [edges, setEdges] = useState({ less: false, more: false });
 
   const measure = useCallback(() => {

@@ -9,6 +9,7 @@ const MIN_HEIGHT = 200;
 const MAX_CACHED_LINES = 10;
 type TSize = { width: number; height: number };
 type TLine = { team: string; d: string; cached: boolean };
+type TChartGeometry = { geom: TGeometry | null; lines: TLine[]; size: TSize };
 
 function chartLines(geom: TGeometry | null): TLine[] {
   if (!geom) {
@@ -37,7 +38,7 @@ export function useChartGeometry(
   series: Map<string, TRankPoint[]>,
   selected: string[],
   metric: TChartMetric,
-): { geom: TGeometry | null; lines: TLine[]; size: TSize } {
+): TChartGeometry {
   const [size, setSize] = useState({ width: MIN_WIDTH, height: MIN_HEIGHT });
   useLayoutEffect(() => {
     const node = plot.current;

@@ -1,6 +1,6 @@
 import type { TLiveGame } from '@/types/live.types';
 import type { FC } from 'react';
-import { ENDINGS } from './replay.data';
+import { endingLabel } from './replay.data';
 
 const LiveInfo: FC<{ game: TLiveGame }> = ({ game }) => {
   const { winner, reason, cancelled, interrupted } = game.ended ?? {};
@@ -13,7 +13,7 @@ const LiveInfo: FC<{ game: TLiveGame }> = ({ game }) => {
       state = 'direct interrompu';
     } else {
       const winnerName = winner === undefined ? undefined : game[winner];
-      const ending = reason === undefined ? reason : (ENDINGS[reason]?.(loser) ?? reason);
+      const ending = reason === undefined ? reason : endingLabel(reason, loser);
       state = `${winnerName} gagne, ${ending}`;
     }
   }

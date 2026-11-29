@@ -1,9 +1,8 @@
-import { describe } from '@/lib/analysis';
 import type { TAnalysis } from '@/lib/analysis';
 import type { TColor } from '@/types/games.types';
+import { AnalysisStatRows } from './analyse-stat-rows';
+import type { StatMeasure } from './analyse-stat-rows';
 
-const COLORS = ['red', 'black'] as const;
-const STAT_KEYS = ['min', 'mean', 'median', 'max', 'sd', 'n'] as const;
 const HEADERS = ['Min', 'Moyenne', 'Médiane', 'Max', 'Écart type', 'N'];
 
 type Point = { color: TColor; value: number };
@@ -16,8 +15,6 @@ type Props = {
   name: (color: TColor) => string;
 };
 
-type Measure = { label: string; values: Record<TColor, number[]> };
-
 function pointsByColor(points: Point[]): Record<TColor, number[]> {
   const values: Record<TColor, number[]> = { red: [], black: [] };
   for (const point of points) {
@@ -26,33 +23,8 @@ function pointsByColor(points: Point[]): Record<TColor, number[]> {
   return values;
 }
 
-function statRows(measure: Measure, name: Props['name']): React.JSX.Element[] {
-  return COLORS.map((color) => {
-    const stats = describe(measure.values[color]);
-    return (
-      <tr key={`${measure.label}-${color}`}>
-        {color === 'red' && (
-          <th scope="rowgroup" rowSpan={2}>
-            {measure.label}
-          </th>
-        )}
-        <td>{name(color)}</td>
-        {stats ? (
-          STAT_KEYS.map((key) => (
-            <td key={key} className="tabular-nums">
-              {stats[key].toLocaleString('fr-CA', { maximumFractionDigits: 1 })}
-            </td>
-          ))
-        ) : (
-          <td colSpan={6}>–</td>
-        )}
-      </tr>
-    );
-  });
-}
-
 export function AnalysisStats({ analysis, timed, depths, rates, name }: Props): React.JSX.Element {
-  const measures: Measure[] = [
+  const measures: StatMeasure[] = [
     { label: 'Territoire', values: { red: analysis.red.terr, black: analysis.black.terr } },
     { label: 'Mobilité', values: { red: analysis.red.mob, black: analysis.black.mob } },
     { label: 'Région', values: { red: analysis.red.reg, black: analysis.black.reg } },
@@ -85,7 +57,11 @@ export function AnalysisStats({ analysis, timed, depths, rates, name }: Props): 
               ))}
             </tr>
           </thead>
-          <tbody>{measures.map((measure) => statRows(measure, name))}</tbody>
+          <tbody>
+            {measures.map((measure) => (
+              <AnalysisStatRows key={measure.label} measure={measure} name={name} />
+            ))}
+          </tbody>
         </table>
       </div>
     </section>
