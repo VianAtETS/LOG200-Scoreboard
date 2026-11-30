@@ -8,7 +8,8 @@ if [ -n "${SCOREBOARD_SERVER:-}" ]; then
         echo "SCOREBOARD_SERVER invalide : $SCOREBOARD_SERVER (attendu : https://domaine, sans / final)" >&2
         exit 1
     fi
-    sed -i "s|<meta name=\"scoreboard-server\" content=\"[^\"]*\"|<meta name=\"scoreboard-server\" content=\"$SCOREBOARD_SERVER\"|" /srv/web/*.html
+    sed -i "s|<meta content=\"[^\"]*\" name=\"scoreboard-server\"|<meta content=\"$SCOREBOARD_SERVER\" name=\"scoreboard-server\"|" /srv/web/*.html
+    for page in /srv/web/*.html; do grep -q "content=\"$SCOREBOARD_SERVER\"" "$page" || { echo "balise scoreboard-server introuvable dans $page" >&2; exit 1; }; done
 fi
 
 exec caddy file-server --root /srv --listen :80
