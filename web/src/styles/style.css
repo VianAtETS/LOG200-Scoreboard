@@ -272,7 +272,8 @@ select:hover {
 
 .queue-open,
 .share,
-.picker-top {
+.picker-top,
+.theme-toggle {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -292,9 +293,25 @@ select:hover {
 
 .queue-open:hover,
 .share:hover,
-.picker-top:hover {
+.picker-top:hover,
+.theme-toggle:hover {
     background: linear-gradient(var(--color-control-top-hover), var(--color-control-bottom-hover));
     border-color: var(--color-border-strong);
+}
+
+.theme-toggle {
+    width: var(--control-md);
+    padding: 0;
+}
+
+.theme-toggle svg {
+    width: var(--space-5);
+    height: var(--space-5);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 /* État du direct : rendu par l'en-tête de chaque page, affiché en pastille fixe en bas à droite. */

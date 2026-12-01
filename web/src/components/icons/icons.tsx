@@ -21,6 +21,10 @@ export const PlayIcon = makePathIcon('M8 5l11 7-11 7z');
 export const PauseIcon = makePathIcon('M7.5 6h2v12h-2zM14.5 6h2v12h-2z');
 export const NextIcon = makePathIcon('M8 5l9 7-9 7z');
 export const LastIcon = makePathIcon('M18 5v14M5 5l9 7-9 7z');
+export const SunIcon = makePathIcon(
+  'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+);
+export const MoonIcon = makePathIcon('M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z');
 
 // oxlint-disable-next-line react/no-multi-comp -- This catalog keeps related icons together.
 export const LiveIcon: FC<Props> = ({ className }) => (

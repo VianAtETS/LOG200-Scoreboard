@@ -243,7 +243,7 @@
     --color-series-9: #0f95b0;
     --color-series-10: #a86a00;
 
-    color-scheme: light dark;
+    color-scheme: light;
 }
 
 @media (min-height: 1100px) {
@@ -252,65 +252,65 @@
     }
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --color-bg: var(--neutral-900);
-        --color-surface: var(--neutral-875);
-        --color-surface-hover: var(--neutral-850);
-        --color-text: var(--neutral-50);
-        --color-text-muted: var(--neutral-400);
-        --color-border: var(--neutral-800);
-        --color-border-strong: var(--neutral-600);
+:root[data-theme='dark'] {
+    --color-bg: var(--neutral-900);
+    --color-surface: var(--neutral-875);
+    --color-surface-hover: var(--neutral-850);
+    --color-text: var(--neutral-50);
+    --color-text-muted: var(--neutral-400);
+    --color-border: var(--neutral-800);
+    --color-border-strong: var(--neutral-600);
 
-        --color-accent: var(--red-400);
-        --color-accent-fill: var(--red-600);
-        --color-accent-fill-hover: var(--red-700);
-        /* Rouge franc pour le texte du tableau ; l'accent tire sur le corail. */
-        --color-accent-text: var(--red-425);
-        --color-pawn-red: var(--red-450);
-        --color-success: var(--green-400);
-        --color-warning: var(--amber-500);
+    --color-accent: var(--red-400);
+    --color-accent-fill: var(--red-600);
+    --color-accent-fill-hover: var(--red-700);
+    /* Rouge franc pour le texte du tableau ; l'accent tire sur le corail. */
+    --color-accent-text: var(--red-425);
+    --color-pawn-red: var(--red-450);
+    --color-success: var(--green-400);
+    --color-warning: var(--amber-500);
 
-        /* La case ne peut contraster à 3:1 avec le trou et le pion rouge : le trou se lit à sa lèvre. */
-        --color-tile: var(--neutral-750);
-        --color-hole: var(--neutral-875);
-        --color-hole-edge: var(--neutral-550);
-        --color-pawn-black: var(--neutral-950);
-        --color-pawn-black-highlight: var(--neutral-700);
-        --color-pawn-rim: var(--neutral-300);
-        --color-pawn-edge: var(--neutral-500);
-        --color-black-mark: var(--neutral-300);
-        --glow-inner: 50%;
-        --glow-outer: 30%;
+    /* La case ne peut contraster à 3:1 avec le trou et le pion rouge : le trou se lit à sa lèvre. */
+    --color-tile: var(--neutral-750);
+    --color-hole: var(--neutral-875);
+    --color-hole-edge: var(--neutral-550);
+    --color-pawn-black: var(--neutral-950);
+    --color-pawn-black-highlight: var(--neutral-700);
+    --color-pawn-rim: var(--neutral-300);
+    --color-pawn-edge: var(--neutral-500);
+    --color-black-mark: var(--neutral-300);
+    --glow-inner: 50%;
+    --glow-outer: 30%;
 
-        --color-control-top: var(--neutral-800);
-        --color-control-bottom: var(--neutral-850);
-        --color-control-top-hover: var(--neutral-750);
-        --color-control-bottom-hover: var(--neutral-800);
-        --shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
-        --shadow-field: inset 0 1px 2px rgb(0 0 0 / 0.35);
-        --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a9a6a1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    --color-control-top: var(--neutral-800);
+    --color-control-bottom: var(--neutral-850);
+    --color-control-top-hover: var(--neutral-750);
+    --color-control-bottom-hover: var(--neutral-800);
+    --shadow-control: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-field: inset 0 1px 2px rgb(0 0 0 / 0.35);
+    --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a9a6a1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
 
-        --gradient-page: radial-gradient(
-            120% 60% at 50% -10%,
-            rgb(255 255 255 / 0.06),
-            transparent 70%
-        );
-        --shadow-panel: inset 0 1px 0 rgb(255 255 255 / 0.05);
-        --shadow-masthead:
-            inset 0 4px 8px -2px rgb(0 0 0 / 0.6), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+    --gradient-page: radial-gradient(
+        120% 60% at 50% -10%,
+        rgb(255 255 255 / 0.06),
+        transparent 70%
+    );
+    --shadow-panel: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --shadow-masthead:
+        inset 0 4px 8px -2px rgb(0 0 0 / 0.6), inset 0 -1px 0 rgb(255 255 255 / 0.06);
 
-        --color-series-1: #3987e5;
-        --color-series-2: #d95926;
-        --color-series-3: #199e70;
-        --color-series-4: #c98500;
-        --color-series-5: #d55181;
-        --color-series-6: #008300;
-        --color-series-7: #9085e9;
-        --color-series-8: #e66767;
-        --color-series-9: #1fa3bf;
-        --color-series-10: #b8790a;
-    }
+    --color-series-1: #3987e5;
+    --color-series-2: #d95926;
+    --color-series-3: #199e70;
+    --color-series-4: #c98500;
+    --color-series-5: #d55181;
+    --color-series-6: #008300;
+    --color-series-7: #9085e9;
+    --color-series-8: #e66767;
+    --color-series-9: #1fa3bf;
+    --color-series-10: #b8790a;
+
+    color-scheme: dark;
 }
 
 /* Teintes dérivées, opaques pour passer sous une colonne collante. */

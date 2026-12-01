@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 import { Brand } from './brand';
 import { pages } from './masthead.data';
+import { ThemeToggle } from './theme-toggle';
 import type { TPageKey } from './masthead.data';
 
 type Props = PropsWithChildren & {
@@ -21,7 +22,6 @@ const Masthead: FC<Props> = ({ current, showVersion = true, status, children }) 
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
-  const hasChildren = Boolean(children);
   const openMenu = useCallback((): void => setOpen(true), []);
   const closeMenu = useCallback((): void => setOpen(false), []);
 
@@ -94,7 +94,10 @@ const Masthead: FC<Props> = ({ current, showVersion = true, status, children }) 
             </a>
           ))}
         </nav>
-        {hasChildren ? <div className="controls">{children}</div> : children}
+        <div className="controls">
+          {children}
+          <ThemeToggle />
+        </div>
       </div>
       {status}
     </header>
