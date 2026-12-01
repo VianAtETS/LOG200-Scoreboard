@@ -131,10 +131,13 @@ type TAnalysisSources = {
 export function useAnalysisSources(): TAnalysisSources {
   const summaryQuery = useGetSummary();
   const [gameParam] = useSearchParam('game');
-  const row =
-    gameParam !== null && gameParam !== ''
-      ? { id: gameParam }
-      : summaryQuery.data?.scopes['']?.recent.at(-1);
+  // Sans ?game=, la dernière partie au chargement reste affichée malgré les rafraîchissements du résumé.
+  const latest = summaryQuery.data?.scopes['']?.recent.at(-1);
+  const [pinned, setPinned] = useState(latest);
+  if (pinned === undefined && latest !== undefined) {
+    setPinned(latest);
+  }
+  const row = gameParam !== null && gameParam !== '' ? { id: gameParam } : pinned;
   const gameQuery = useGetGame(row);
   return { summaryQuery, gameQuery, gameParam, row };
 }
