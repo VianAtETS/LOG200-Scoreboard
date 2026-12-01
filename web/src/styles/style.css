@@ -540,10 +540,9 @@ summary {
     --fade-bottom: var(--space-10);
 }
 
-/* Entre l'en-tête collant et la barre de défilement horizontale du tableau. */
+/* Sous l'en-tête collant ; --fade-end suit la barre horizontale (useScrollEdges). */
 .ranking-scroll {
     --fade-offset: var(--row-head-height);
-    --fade-end: 8px;
 }
 
 /* Default state du handle */

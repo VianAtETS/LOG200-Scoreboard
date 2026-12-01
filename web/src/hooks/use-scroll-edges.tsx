@@ -13,6 +13,8 @@ const useScrollEdges = (ref: RefObject<HTMLElement | null>): TScrollEdgesResult 
     if (!node) {
       return;
     }
+    // Le fondu du bas s'arrête au-dessus de la barre horizontale, seulement quand elle est là.
+    node.style.setProperty('--fade-end', `${node.offsetHeight - node.clientHeight}px`);
     const less = node.scrollTop > 2;
     const more = node.scrollTop + node.clientHeight < node.scrollHeight - 2;
     setEdges((prev) => (prev.less === less && prev.more === more ? prev : { less, more }));
