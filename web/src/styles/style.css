@@ -442,7 +442,7 @@ select:hover {
 
 [data-collapsed='ranking'] .ranking > :not(.ranking-heading),
 [data-collapsed='games'] .games > :not(h2),
-[data-collapsed] .split-handle {
+[data-collapsed] .split-handle[aria-orientation='horizontal'] {
     display: none;
 }
 
@@ -569,6 +569,19 @@ summary {
             'games replay';
     }
 
+    .ranking-layout {
+        grid-template-columns: minmax(420px, 6fr) 0 minmax(0, 7fr);
+        grid-template-areas:
+            'ranking vsplit replay'
+            'split vsplit replay'
+            'games vsplit replay';
+    }
+
+    /* Largeur choisie à la poignée ; min() la garde valable si la fenêtre rétrécit. */
+    .ranking-layout[data-split-width] {
+        grid-template-columns: minmax(420px, min(var(--split-width), 100% - 420px)) 0 minmax(0, 1fr);
+    }
+
     /* Hauteur choisie à la poignée (plafonnée a la hauteur du tableau).*/
     .ranking-layout[data-split] {
         grid-template-rows: fit-content(var(--split-height)) 0 minmax(var(--games-min-height), 1fr);
@@ -631,6 +644,33 @@ summary {
     .split-handle:hover::after,
     .split-handle[data-dragging]::after {
         transform: scaleX(1.5);
+    }
+
+    .split-handle[aria-orientation='vertical'] {
+        grid-area: vsplit;
+        width: var(--space-4);
+        height: auto;
+        margin-block: 0;
+        margin-inline: calc(-1 * var(--space-2));
+        cursor: col-resize;
+    }
+
+    .split-handle[aria-orientation='vertical']::before {
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: var(--border-width);
+        height: auto;
+    }
+
+    .split-handle[aria-orientation='vertical']::after {
+        width: var(--space-1);
+        height: var(--space-8);
+    }
+
+    .split-handle[aria-orientation='vertical']:hover::after,
+    .split-handle[aria-orientation='vertical'][data-dragging]::after {
+        transform: scaleY(1.5);
     }
 
     .split-handle:focus-visible {

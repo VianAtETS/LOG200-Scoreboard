@@ -101,7 +101,14 @@ export function ClassementLayout({
           label="Partager la hauteur entre le classement et les parties récentes"
           storageKey="ranking-height"
         />
-        <div className="replay-column">
+        <SplitHandle
+          axis="x"
+          above="ranking-section"
+          below="replay-column"
+          label="Partager la largeur entre le classement et la partie"
+          storageKey="ranking-width"
+        />
+        <div id="replay-column" className="replay-column">
           <SubmitSection />
           <ReplaySection replay={replay} actions={actions} versionOf={version} />
         </div>

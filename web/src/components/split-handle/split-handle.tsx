@@ -1,12 +1,17 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { FC, KeyboardEvent, PointerEvent, RefObject } from 'react';
 
+type Axis = 'x' | 'y';
+
 type Props = {
   above: string;
   below: string;
   label: string;
   storageKey: string;
+  axis?: Axis;
 };
+
+type Nodes = { top: HTMLElement; bottom: HTMLElement; layout: HTMLElement };
 
 const STEP = 24;
 const PAGE_STEP = 96;
@@ -14,13 +19,16 @@ const INITIAL_SHARE = 50;
 // En-tête du tableau et deux lignes.
 const MIN_SCROLL = 112;
 const MAX_SPLIT_HEIGHT = 100_000;
+const MIN_WIDTH = 420;
 
 function keyMove(key: string, height: number): number | null | undefined {
   switch (key) {
-    case 'ArrowUp': {
+    case 'ArrowUp':
+    case 'ArrowLeft': {
       return height - STEP;
     }
-    case 'ArrowDown': {
+    case 'ArrowDown':
+    case 'ArrowRight': {
       return height + STEP;
     }
     case 'PageUp': {
@@ -67,6 +75,33 @@ const save = (key: string, height: number | null): void => {
   }
 };
 
+const AXES = {
+  x: {
+    property: '--split-width',
+    attribute: 'data-split-width',
+    size: (element: HTMLElement) => element.offsetWidth,
+    client: (event: PointerEvent) => event.clientX,
+  },
+  y: {
+    property: '--split-height',
+    attribute: 'data-split',
+    size: (element: HTMLElement) => element.offsetHeight,
+    client: (event: PointerEvent) => event.clientY,
+  },
+} as const;
+
+// Bornée à ce que la grille rend vraiment ; pas au chargement, le tableau est encore vide.
+function bound(axis: Axis, { top, bottom, layout }: Nodes, size: number): number {
+  if (axis === 'x') {
+    return Math.max(MIN_WIDTH, Math.min(size, top.offsetWidth + bottom.offsetWidth - MIN_WIDTH));
+  }
+  const scroll = top.querySelector<HTMLElement>('.scroll');
+  const chrome = top.offsetHeight - (scroll?.offsetHeight ?? 0);
+  const min = chrome + Math.min(scroll?.scrollHeight ?? 0, MIN_SCROLL);
+  layout.style.setProperty('--split-height', `${Math.max(min, size)}px`);
+  return Math.max(min, Math.min(size, top.offsetHeight));
+}
+
 // --split-height sur le gabarit plafonne la section du dessus (.ranking-layout[data-split]).
 type SplitHandleState = {
   ref: RefObject<HTMLDivElement | null>;
@@ -79,13 +114,14 @@ type SplitHandleState = {
   reset: () => void;
 };
 
-function useSplitHandle({ above, below, storageKey }: Props): SplitHandleState {
+function useSplitHandle({ above, below, storageKey, axis = 'y' }: Props): SplitHandleState {
   const ref = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ y: number; height: number } | null>(null);
+  const drag = useRef<{ start: number; height: number } | null>(null);
+  const { property, attribute, size, client } = AXES[axis];
   const [share, setShare] = useState(INITIAL_SHARE);
   const [dragging, setDragging] = useState(false);
 
-  const nodes = useCallback(() => {
+  const nodes = useCallback((): Nodes | null => {
     const top = document.querySelector<HTMLElement>(`#${above}`);
     const bottom = document.querySelector<HTMLElement>(`#${below}`);
     const layout = ref.current?.parentElement;
@@ -97,13 +133,12 @@ function useSplitHandle({ above, below, storageKey }: Props): SplitHandleState {
     if (!elements) {
       return;
     }
-    const total = elements.top.offsetHeight + elements.bottom.offsetHeight;
+    const total = size(elements.top) + size(elements.bottom);
     if (total > 0) {
-      setShare(Math.round((100 * elements.top.offsetHeight) / total));
+      setShare(Math.round((100 * size(elements.top)) / total));
     }
-  }, [nodes]);
+  }, [nodes, size]);
 
-  // Bornée à ce que la grille rend vraiment ; pas au chargement, le tableau est encore vide.
   const apply = useCallback(
     (height: number | null, clamp = true) => {
       const elements = nodes();
@@ -111,25 +146,16 @@ function useSplitHandle({ above, below, storageKey }: Props): SplitHandleState {
         return null;
       }
       if (height === null) {
-        elements.layout.style.removeProperty('--split-height');
-        delete elements.layout.dataset['split'];
+        elements.layout.style.removeProperty(property);
+        elements.layout.removeAttribute(attribute);
         return null;
       }
-      elements.layout.dataset['split'] = '';
-      if (!clamp) {
-        elements.layout.style.setProperty('--split-height', `${height}px`);
-        return height;
-      }
-      const scroll = elements.top.querySelector<HTMLElement>('.scroll');
-      const chrome = elements.top.offsetHeight - (scroll?.offsetHeight ?? 0);
-      const min = chrome + Math.min(scroll?.scrollHeight ?? 0, MIN_SCROLL);
-      let next = Math.max(min, height);
-      elements.layout.style.setProperty('--split-height', `${next}px`);
-      next = Math.max(min, Math.min(next, elements.top.offsetHeight));
-      elements.layout.style.setProperty('--split-height', `${next}px`);
+      elements.layout.setAttribute(attribute, '');
+      const next = clamp ? bound(axis, elements, height) : height;
+      elements.layout.style.setProperty(property, `${next}px`);
       return next;
     },
-    [nodes],
+    [nodes, axis, property, attribute],
   );
 
   useLayoutEffect(() => {
@@ -146,7 +172,10 @@ function useSplitHandle({ above, below, storageKey }: Props): SplitHandleState {
     return () => observer.disconnect();
   }, [apply, measure, nodes, storageKey]);
 
-  const current = useCallback((): number => nodes()?.top.offsetHeight ?? 0, [nodes]);
+  const current = useCallback((): number => {
+    const elements = nodes();
+    return elements ? size(elements.top) : 0;
+  }, [nodes, size]);
 
   const commit = useCallback(
     (height: number | null): void => save(storageKey, apply(height)),
@@ -160,18 +189,18 @@ function useSplitHandle({ above, below, storageKey }: Props): SplitHandleState {
       }
       event.preventDefault();
       event.currentTarget.setPointerCapture(event.pointerId);
-      drag.current = { y: event.clientY, height: current() };
+      drag.current = { start: client(event), height: current() };
       setDragging(true);
     },
-    [current],
+    [current, client],
   );
   const handlePointerMove = useCallback(
     (event: PointerEvent<HTMLDivElement>): void => {
       if (drag.current) {
-        apply(drag.current.height + event.clientY - drag.current.y);
+        apply(drag.current.height + client(event) - drag.current.start);
       }
     },
-    [apply],
+    [apply, client],
   );
   const handlePointerEnd = useCallback((): void => {
     if (!drag.current) {
@@ -207,7 +236,8 @@ function useSplitHandle({ above, below, storageKey }: Props): SplitHandleState {
 }
 
 const SplitHandle: FC<Props> = (props) => {
-  const { above, below, label } = props;
+  const { above, below, label, axis = 'y' } = props;
+  const dimension = axis === 'x' ? 'largeur' : 'hauteur';
   const {
     ref,
     share,
@@ -225,7 +255,7 @@ const SplitHandle: FC<Props> = (props) => {
       className="split-handle"
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A focusable splitter is an interactive separator.
       role="separator"
-      aria-orientation="horizontal"
+      aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'}
       aria-label={label}
       aria-controls={`${above} ${below}`}
       aria-valuemin={0}
@@ -233,7 +263,7 @@ const SplitHandle: FC<Props> = (props) => {
       aria-valuenow={share}
       tabIndex={0}
       data-dragging={dragging || undefined}
-      title="Glisser pour partager la hauteur ; double-clic pour revenir à la hauteur par défaut"
+      title={`Glisser pour partager la ${dimension} ; double-clic pour revenir à la ${dimension} par défaut`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
