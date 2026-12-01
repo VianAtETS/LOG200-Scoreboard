@@ -16,12 +16,8 @@ const { title } = Astro.props;
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <meta content="light dark" name="color-scheme" />
     <title>{title}</title>
-    <!-- Avant le premier rendu, sinon la page clignote en clair. -->
-    <script is:inline>
-      document.documentElement.dataset.theme =
-        localStorage.getItem('theme') ??
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    </script>
+    <!-- Bloquant (ni module ni defer), avant le premier rendu, sinon la page clignote en clair. -->
+    <script is:inline src="theme-init.js"></script>
     <link href="favicon.svg" rel="icon" type="image/svg+xml" />
     <!-- Vide : données et API sur le site qui sert la page. Rempli après le build par le workflow Pages et l'image web. -->
     <meta content="" name="scoreboard-server" />

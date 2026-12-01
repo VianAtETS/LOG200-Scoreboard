@@ -96,6 +96,12 @@
         "typescript/no-unsafe-return": "off",
         "typescript/strict-boolean-expressions": "off"
       }
+    },
+    {
+      "files": ["public/theme-init.js"],
+      "rules": {
+        "import/unambiguous": "off"
+      }
     }
   ],
   "env": {
