@@ -738,6 +738,10 @@ summary {
     .layout {
         grid-template-columns: var(--ranking-column-width) minmax(0, 1fr);
     }
+
+    .ranking-layout {
+        grid-template-columns: var(--ranking-column-width) 0 minmax(0, 1fr);
+    }
 }
 
 /* --- Classement ----------------------------------------------------------------------------- */
